@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burger30 Sunam — Fresh. Fast. ₹30.</title>
+<meta name="description" content="Burger30 Sunam — fresh burgers, kulchas, samosas and patties delivered hot to your door in Sunam, Punjab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#181210;
+    --bg2:#221812;
+    --red:#FF4630;
+    --red-dark:#c92e1c;
+    --mustard:#FFB800;
+    --cream:#FFF6E9;
+    --card:#241A15;
+    --line:#3a2c22;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(circle at 10% 0%, rgba(255,70,48,.10), transparent 45%),
+      radial-gradient(circle at 90% 20%, rgba(255,184,0,.08), transparent 40%),
+      var(--bg);
+    color:var(--cream);
+    font-family:'Poppins',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.brand,.veg-name{font-family:'Fredoka',sans-serif;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 6vw;
+    position:sticky; top:0; z-index:60;
+    background:rgba(24,18,16,.85); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-size:1.3rem; font-weight:700; color:var(--cream);}
+  .brand .logo{
+    width:38px;height:38px;border-radius:11px;
+    background:linear-gradient(135deg,var(--red),var(--mustard));
+    display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+    box-shadow:0 4px 14px rgba(255,70,48,.4);
+  }
+  header .tag{font-size:.78rem; color:var(--mustard); font-weight:600;}
+  .header-right{display:flex; align-items:center; gap:14px;}
+
+  .acct-btn{
+    display:flex; align-items:center; gap:8px; background:rgba(255,184,0,.1);
+    border:1px solid rgba(255,184,0,.35); color:var(--mustard);
+    padding:8px 14px; border-radius:999px; font-size:.8rem; font-weight:600;
+    cursor:pointer; font-family:'Poppins',sans-serif; transition:background .15s ease;
+  }
+  .acct-btn:hover{background:rgba(255,184,0,.18);}
+  .acct-menu{position:relative;}
+  .acct-dropdown{
+    position:absolute; right:0; top:calc(100% + 8px); background:var(--card);
+    border:1.5px solid var(--line); border-radius:12px; padding:8px; min-width:170px;
+    box-shadow:0 14px 30px rgba(0,0,0,.4); display:none; z-index:70;
+  }
+  .acct-dropdown.show{display:block; animation:popIn .18s ease both;}
+  .acct-dropdown button{
+    width:100%; text-align:left; background:none; border:none; color:var(--cream);
+    padding:9px 10px; border-radius:8px; font-size:.85rem; cursor:pointer;
+    font-family:'Poppins',sans-serif;
+  }
+  .acct-dropdown button:hover{background:rgba(255,255,255,.06);}
+
+  /* modal overlay shared by auth + orders */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,7,5,.72); backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-overlay.show{display:flex; animation:popIn .2s ease both;}
+  .modal-box{
+    background:var(--card); border:1.5px solid var(--line); border-radius:18px;
+    padding:26px 24px; width:100%; max-width:380px; max-height:85vh; overflow-y:auto;
+    box-shadow:0 24px 60px rgba(0,0,0,.5);
+  }
+  .modal-box h3{color:var(--mustard); font-size:1.25rem; margin-bottom:4px;}
+  .modal-box .sub{color:rgba(255,246,233,.55); font-size:.85rem; margin-bottom:18px;}
+  .modal-close{
+    float:right; background:none; border:none; color:rgba(255,246,233,.5);
+    font-size:1.3rem; cursor:pointer; line-height:1;
+  }
+  .modal-toggle{font-size:.82rem; color:rgba(255,246,233,.6); margin-top:14px; text-align:center;}
+  .modal-toggle a{color:var(--mustard); cursor:pointer; font-weight:600; text-decoration:none;}
+  .modal-error{color:#ff8a75; font-size:.8rem; margin-top:8px; display:none;}
+  .modal-msg{color:#3ec46d; font-size:.8rem; margin-top:8px; display:none;}
+
+  .order-hist-item{
+    border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; font-size:.82rem;
+  }
+  .order-hist-item .oh-top{display:flex; justify-content:space-between; font-weight:700; color:var(--mustard); margin-bottom:6px;}
+  .order-hist-item .oh-line{color:rgba(255,246,233,.75); display:flex; justify-content:space-between;}
+  .order-hist-empty{color:rgba(255,246,233,.45); font-size:.85rem; text-align:center; padding:20px 0;}
+
+  /* ---------- MARQUEE ---------- */
+  .marquee-wrap{
+    background:var(--red); overflow:hidden; white-space:nowrap;
+    border-bottom:2px solid var(--red-dark);
+  }
+  .marquee{
+    display:inline-block; padding:8px 0;
+    animation:marquee 16s linear infinite;
+    font-weight:600; font-size:.85rem; color:#fff; letter-spacing:.02em;
+  }
+  .marquee span{padding:0 22px;}
+  @keyframes marquee{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative; text-align:center; padding:70px 6vw 60px; overflow:hidden;
+  }
+  .float-emoji{
+    position:absolute; font-size:2.6rem; opacity:.55; animation:float 5s ease-in-out infinite;
+    filter:drop-shadow(0 8px 12px rgba(0,0,0,.4));
+  }
+  .float-emoji.e1{top:12%; left:8%; animation-delay:0s;}
+  .float-emoji.e2{top:20%; right:10%; animation-delay:1.2s; font-size:2rem;}
+  .float-emoji.e3{bottom:14%; left:14%; animation-delay:2s; font-size:2.1rem;}
+  .float-emoji.e4{bottom:8%; right:8%; animation-delay:.6s;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-16px) rotate(-6deg);}}
+
+  .hero .badge{
+    display:inline-block; background:rgba(255,184,0,.12); border:1px solid rgba(255,184,0,.4);
+    color:var(--mustard); padding:6px 16px; border-radius:999px; font-size:.78rem; font-weight:600;
+    letter-spacing:.04em; margin-bottom:20px; animation:popIn .5s ease both;
+  }
+  .hero h1{
+    font-size:clamp(2.4rem,7vw,4rem); font-weight:700; line-height:1.05;
+    background:linear-gradient(90deg,#fff,var(--mustard) 60%,var(--red));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:popIn .6s .1s ease both;
+  }
+  .hero p.lede{
+    max-width:40ch; margin:18px auto 0; color:rgba(255,246,233,.75); font-size:1.02rem;
+    animation:popIn .6s .2s ease both;
+  }
+  .hero .cta{margin-top:30px; animation:popIn .6s .3s ease both;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer;
+    font-family:'Poppins',sans-serif; font-weight:700; font-size:.95rem;
+    padding:15px 30px; border-radius:14px; text-decoration:none;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--red),#ff6a4d); color:#fff;
+    box-shadow:0 10px 24px rgba(255,70,48,.35);
+    animation:pulseGlow 2.4s ease-in-out infinite;
+  }
+  .btn-primary:hover{transform:translateY(-2px) scale(1.03);}
+  .btn-primary:active{transform:scale(.97);}
+  @keyframes pulseGlow{
+    0%,100%{box-shadow:0 10px 24px rgba(255,70,48,.35);}
+    50%{box-shadow:0 10px 34px rgba(255,70,48,.6);}
+  }
+  @keyframes popIn{0%{opacity:0; transform:translateY(14px);}100%{opacity:1; transform:translateY(0);}}
+
+  /* ---------- MENU ---------- */
+  .menu{padding:50px 6vw 10px; max-width:1100px; margin:0 auto;}
+  .menu h2{font-size:1.8rem; color:var(--mustard);}
+  .menu .sub{color:rgba(255,246,233,.6); margin-top:6px; font-size:.92rem;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:18px; margin-top:28px;}
+
+  .veg-card{
+    position:relative; background:var(--card); border:1.5px solid var(--line);
+    border-radius:16px; padding:20px 16px 16px; text-align:center;
+    transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .veg-card:hover{transform:translateY(-6px) rotate(-.5deg); box-shadow:0 16px 32px rgba(0,0,0,.4); border-color:var(--red);}
+  .veg-card.in-cart{border-color:var(--mustard); box-shadow:0 10px 26px rgba(255,184,0,.18);}
+
+  .price-tag{
+    position:absolute; top:-10px; right:-8px; background:var(--mustard); color:#241a15;
+    font-weight:700; font-size:.78rem; padding:5px 10px; border-radius:8px;
+    transform:rotate(8deg); box-shadow:0 4px 10px rgba(0,0,0,.3);
+  }
+  .veg-emoji{
+    font-size:2.6rem; width:68px; height:68px; margin:0 auto 12px;
+    background:rgba(255,255,255,.04); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .25s ease;
+  }
+  .veg-card:hover .veg-emoji{transform:scale(1.12) rotate(-6deg);}
+  .veg-name{font-weight:600; font-size:1rem; color:var(--cream);}
+  .veg-desc{font-size:.76rem; color:rgba(255,246,233,.5); margin:4px 0 12px;}
+
+  .qty-row{
+    display:flex; align-items:center; justify-content:center; gap:0;
+    background:rgba(255,255,255,.05); border-radius:10px; overflow:hidden;
+  }
+  .qty-row button{
+    background:var(--red); color:#fff; border:none; width:34px; height:34px;
+    font-size:1.15rem; font-weight:700; cursor:pointer; transition:background .15s ease;
+  }
+  .qty-row button:hover{background:var(--red-dark);}
+  .qty-row button:active{transform:scale(.9);}
+  .qty-row .qty-val{flex:1; font-weight:700; font-size:.92rem; color:var(--cream);}
+
+  .add-btn{
+    margin-top:12px; width:100%; background:var(--mustard); color:#241a15;
+    border:none; border-radius:10px; padding:9px; font-weight:700; font-size:.85rem;
+    cursor:pointer; transition:background .15s ease, transform .1s ease;
+  }
+  .add-btn:active{transform:scale(.96);}
+  .add-btn.added{background:#3ec46d; color:#08260f;}
+
+  /* ---------- FLOATING CART BAR ---------- */
+  .cart-bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:80;
+    background:linear-gradient(90deg,var(--red-dark),var(--red));
+    color:#fff; padding:14px 6vw;
+    display:none; align-items:center; justify-content:space-between;
+    box-shadow:0 -10px 28px rgba(0,0,0,.4);
+    animation:slideUp .3s ease;
+  }
+  .cart-bar.show{display:flex;}
+  @keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .cart-bar .info{font-size:.9rem;}
+  .cart-bar .info strong{color:var(--mustard);}
+  .cart-bar a{
+    background:var(--mustard); color:#241a15; font-weight:700;
+    padding:10px 20px; border-radius:10px; text-decoration:none; font-size:.88rem;
+  }
+
+  /* ---------- ORDER SECTION ---------- */
+  .order-wrap{
+    padding:60px 6vw 100px; display:grid; grid-template-columns:1fr 1.1fr; gap:40px;
+    max-width:1100px; margin:0 auto;
+  }
+  @media(max-width:820px){ .order-wrap{grid-template-columns:1fr;} }
+
+  .about h2{font-size:1.6rem; color:var(--mustard); margin-bottom:14px;}
+  .about p{color:rgba(255,246,233,.75); line-height:1.7; margin-bottom:14px;}
+  .steps{list-style:none; margin-top:18px;}
+  .steps li{display:flex; gap:12px; align-items:flex-start; margin-bottom:16px;}
+  .steps .num{
+    flex:none; width:30px;height:30px;border-radius:50%;
+    background:var(--red); color:#fff; font-weight:700; font-size:.85rem;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .steps .txt strong{display:block; color:var(--cream); font-size:.95rem;}
+  .steps .txt small{color:rgba(255,246,233,.55);}
+
+  .card{
+    background:var(--card); border:1.5px solid var(--line); border-radius:18px;
+    padding:28px 24px; box-shadow:0 20px 44px rgba(0,0,0,.35);
+  }
+  .card h3{color:var(--mustard); font-size:1.35rem; margin-bottom:4px;}
+  .card .sub{color:rgba(255,246,233,.55); font-size:.86rem; margin-bottom:20px;}
+
+  .cart-summary{
+    background:rgba(255,255,255,.03); border:1.5px dashed var(--line); border-radius:12px;
+    padding:14px 16px; margin-bottom:20px;
+  }
+  .cart-summary .empty{color:rgba(255,246,233,.4); font-size:.85rem; text-align:center; padding:6px 0;}
+  .cart-line{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:.88rem; padding:6px 0; border-bottom:1px solid var(--line);
+  }
+  .cart-line:last-of-type{border-bottom:none;}
+  .cart-line .rm{background:none; border:none; color:#ff8a75; font-size:.78rem; cursor:pointer; margin-left:8px;}
+  .cart-total{
+    display:flex; justify-content:space-between; font-weight:700; color:var(--mustard);
+    margin-top:8px; padding-top:8px; border-top:1.5px solid var(--line);
+  }
+
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:.82rem; font-weight:600; color:var(--mustard); margin-bottom:6px;}
+  .field input, .field textarea{
+    width:100%; padding:12px 14px; border-radius:10px;
+    border:1.5px solid var(--line); background:#1c140f; color:var(--cream);
+    font-family:'Poppins',sans-serif; font-size:.95rem;
+  }
+  .field input::placeholder, .field textarea::placeholder{color:rgba(255,246,233,.35);}
+  .field input:focus, .field textarea:focus{outline:none; border-color:var(--red); box-shadow:0 0 0 3px rgba(255,70,48,.18);}
+
+  .loc-row{display:flex; gap:8px;}
+  .loc-row input{flex:1;}
+  .loc-btn{flex:none; background:var(--red); color:#fff; border:none; border-radius:10px; padding:0 16px; font-size:.85rem; font-weight:600; cursor:pointer;}
+  .loc-btn:active{transform:scale(.97);}
+  .loc-status{font-size:.78rem; margin-top:6px; color:rgba(255,246,233,.5);}
+  .loc-status.ok{color:#3ec46d;}
+
+  .submit-btn{
+    width:100%; margin-top:6px; background:linear-gradient(135deg,var(--red),#ff6a4d);
+    color:#fff; border:none; padding:16px; border-radius:12px; font-weight:700; font-size:1rem;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:transform .12s ease;
+  }
+  .submit-btn:active{transform:scale(.98);}
+  .note{font-size:.75rem; color:rgba(255,246,233,.4); margin-top:10px; text-align:center;}
+  .error{color:#ff8a75; font-size:.78rem; margin-top:4px; display:none;}
+
+  footer{
+    background:var(--bg2); color:rgba(255,246,233,.65); padding:34px 6vw 74px; font-size:.85rem;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    border-top:1px solid var(--line);
+  }
+  footer strong{color:var(--cream);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><div class="logo">🍔</div>Burger30 Sunam</div>
+  <div class="header-right">
+    <div class="tag">Fresh · Fast · Hot</div>
+    <div class="acct-menu">
+      <button class="acct-btn" id="acctBtn">👤 Sign up / Login</button>
+      <div class="acct-dropdown" id="acctDropdown">
+        <button type="button" id="myOrdersBtn">📦 My Orders</button>
+        <button type="button" id="logoutBtn">🚪 Logout</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="modal-overlay" id="authOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="authClose">&times;</button>
+    <h3 id="authTitle">Sign up</h3>
+    <div class="sub" id="authSub">Save your details for faster ordering next time.</div>
+
+    <form id="signupForm">
+      <div id="signupOnlyFields">
+        <div class="field">
+          <label for="authName">Your name</label>
+          <input type="text" id="authName" placeholder="e.g. Gurpreet Singh">
+        </div>
+        <div class="field">
+          <label for="authPhone">Phone number</label>
+          <input type="tel" id="authPhone" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10">
+        </div>
+      </div>
+      <div class="field">
+        <label for="authEmail">Email</label>
+        <input type="email" id="authEmail" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="authPassword">Password</label>
+        <input type="password" id="authPassword" placeholder="At least 6 characters" minlength="6" required>
+      </div>
+      <button type="submit" class="submit-btn" id="authSubmitBtn">Create account</button>
+      <div class="modal-error" id="authError"></div>
+      <div class="modal-msg" id="authMsg"></div>
+    </form>
+    <div class="modal-toggle" id="authToggleWrap">
+      Already have an account? <a id="authToggle">Log in</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ordersOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="ordersClose">&times;</button>
+    <h3>My Orders</h3>
+    <div class="sub">Your past orders with Burger30 Sunam.</div>
+    <div id="ordersList"><div class="order-hist-empty">Loading…</div></div>
+  </div>
+</div>
+
+<div class="marquee-wrap">
+  <div class="marquee">
+    <span>🍔 BURGER ₹30</span><span>🫓 KULCHA ₹25</span><span>🥟 SAMOSA ₹20</span><span>🧆 PATTY ₹20</span>
+    <span>🚴 DELIVERY ₹20 FLAT</span><span>🔥 HOT & FRESH, MADE TO ORDER</span>
+    <span>🍔 BURGER ₹30</span><span>🫓 KULCHA ₹25</span><span>🥟 SAMOSA ₹20</span><span>🧆 PATTY ₹20</span>
+    <span>🚴 DELIVERY ₹20 FLAT</span><span>🔥 HOT & FRESH, MADE TO ORDER</span>
+  </div>
+</div>
+
+<section class="hero">
+  <span class="float-emoji e1">🍔</span>
+  <span class="float-emoji e2">🥟</span>
+  <span class="float-emoji e3">🫓</span>
+  <span class="float-emoji e4">🔥</span>
+  <span class="badge">📍 Sunam, Punjab · Delivering Now</span>
+  <h1>Cheap eats.<br>Big taste.</h1>
+  <p class="lede">Burgers, kulchas, samosas & patties — hot off the tawa and on your table fast. Starting at just ₹20.</p>
+  <div class="cta">
+    <a href="#menu" class="btn btn-primary">Order now →</a>
+  </div>
+</section>
+
+<section class="menu" id="menu">
+  <h2>The Menu</h2>
+  <div class="sub">Tap + to build your order.</div>
+  <div class="grid" id="productGrid"></div>
+</section>
+
+<div class="cart-bar" id="cartBar">
+  <div class="info"><strong id="cartCount">0</strong> items · ₹<span id="cartTotal">0</span></div>
+  <a href="#order">View order →</a>
+</div>
+
+<div class="order-wrap">
+  <div class="about">
+    <h2>How it works</h2>
+    <p>No app, no signup. Build your order below, add your details, and it goes straight to us on WhatsApp — with your live location, so delivery never gets confused.</p>
+    <ul class="steps">
+      <li><span class="num">1</span><span class="txt"><strong>Pick your food</strong><br><small>Add burgers, kulchas, samosas, patties</small></span></li>
+      <li><span class="num">2</span><span class="txt"><strong>Fill your details</strong><br><small>Name, phone number, and address</small></span></li>
+      <li><span class="num">3</span><span class="txt"><strong>Share live location</strong><br><small>One tap — we pin your exact spot</small></span></li>
+      <li><span class="num">4</span><span class="txt"><strong>Send on WhatsApp</strong><br><small>Order opens pre-filled — hit send</small></span></li>
+    </ul>
+  </div>
+
+  <div class="card" id="order">
+    <h3>Your order</h3>
+    <div class="sub">Review your items, add your details, then send it to us.</div>
+
+    <div class="cart-summary" id="cartSummary">
+      <div class="empty">No items yet — add something tasty above ↑</div>
+    </div>
+
+    <form id="orderForm">
+      <div class="field">
+        <label for="name">Your name</label>
+        <input type="text" id="name" placeholder="e.g. Gurpreet Singh" required>
+      </div>
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input type="tel" id="phone" placeholder="10-digit mobile number" required pattern="[0-9]{10}" maxlength="10">
+        <div class="error" id="phoneError">Please enter a valid 10-digit number.</div>
+      </div>
+      <div class="field">
+        <label for="address">Address / landmark</label>
+        <textarea id="address" rows="2" placeholder="e.g. Near Bus Stand, Sunam" required></textarea>
+      </div>
+      <div class="field">
+        <label>Live location</label>
+        <div class="loc-row">
+          <input type="text" id="locationText" placeholder="Not shared yet" readonly>
+          <button type="button" class="loc-btn" id="getLocBtn">📍 Share</button>
+        </div>
+        <div class="loc-status" id="locStatus">Tap "Share" to attach your GPS location (recommended).</div>
+      </div>
+
+      <button type="submit" class="submit-btn">Send order on WhatsApp →</button>
+      <div class="note">Opens WhatsApp with your order pre-filled. Hot & fresh delivery within Sunam.</div>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <div>© 2026 <strong>Burger30 Sunam</strong> · Sunam, Punjab</div>
+  <div>Founder: <strong>Dilpreet Dhaleo</strong> &nbsp;·&nbsp; 📞 7527872772</div>
+</footer>
+
+<script>
+  const OWNER_PHONE = "917527872772"; // country code + number, no +
+  const DELIVERY_FEE = 20;
+  let mapsLink = "";
+
+  // ---- Menu. Edit names, emoji, and price here. ----
+  const PRODUCTS = [
+    { id:'burger', name:'Burger',  desc:'Classic veg burger', emoji:'🍔', price:30 },
+    { id:'kulcha', name:'Kulcha',  desc:'Stuffed & buttered', emoji:'🫓', price:25 },
+    { id:'samosa', name:'Samosa',  desc:'Crispy & spiced',    emoji:'🥟', price:20 },
+    { id:'patty',  name:'Patty',   desc:'Fried veg patty',    emoji:'🧆', price:20 },
+  ];
+
+  const qty = {};
+  PRODUCTS.forEach(p => qty[p.id] = 0);
+
+  const grid = document.getElementById('productGrid');
+  const cartBar = document.getElementById('cartBar');
+  const cartCount = document.getElementById('cartCount');
+  const cartTotal = document.getElementById('cartTotal');
+  const cartSummary = document.getElementById('cartSummary');
+
+  function renderGrid(){
+    grid.innerHTML = PRODUCTS.map(p => `
+      <div class="veg-card ${qty[p.id] > 0 ? 'in-cart' : ''}" id="card-${p.id}">
+        <div class="price-tag">₹${p.price}</div>
+        <div class="veg-emoji">${p.emoji}</div>
+        <div class="veg-name">${p.name}</div>
+        <div class="veg-desc">${p.desc}</div>
+        <div class="qty-row">
+          <button type="button" onclick="changeQty('${p.id}', -1)">−</button>
+          <span class="qty-val">${qty[p.id]}</span>
+          <button type="button" onclick="changeQty('${p.id}', 1)">+</button>
+        </div>
+        <button type="button" class="add-btn ${qty[p.id] > 0 ? 'added' : ''}" onclick="addToCart('${p.id}')">
+          ${qty[p.id] > 0 ? 'Added ✓' : 'Add to order'}
+        </button>
+      </div>
+    `).join('');
+  }
+
+  window.changeQty = function(id, delta){
+    qty[id] = Math.max(0, qty[id] + delta);
+    renderGrid();
+    renderCart();
+  }
+
+  window.addToCart = function(id){
+    if (qty[id] === 0) qty[id] = 1;
+    renderGrid();
+    renderCart();
+  }
+
+  window.removeFromCart = function(id){
+    qty[id] = 0;
+    renderGrid();
+    renderCart();
+  }
+
+  function cartItems(){
+    return PRODUCTS.filter(p => qty[p.id] > 0).map(p => ({
+      ...p, qty: qty[p.id], lineTotal: qty[p.id] * p.price
+    }));
+  }
+
+  function renderCart(){
+    const items = cartItems();
+    const subtotal = items.reduce((s, i) => s + i.lineTotal, 0);
+    const total = items.length ? subtotal + DELIVERY_FEE : 0;
+
+    if (items.length === 0){
+      cartSummary.innerHTML = `<div class="empty">No items yet — add something tasty above ↑</div>`;
+      cartBar.classList.remove('show');
+      return;
+    }
+
+    cartSummary.innerHTML = items.map(i => `
+      <div class="cart-line">
+        <span>${i.emoji} ${i.name} × ${i.qty}</span>
+        <span>₹${i.lineTotal}<button type="button" class="rm" onclick="removeFromCart('${i.id}')">remove</button></span>
+      </div>
+    `).join('')
+      + `<div class="cart-line"><span>Delivery charge</span><span>₹${DELIVERY_FEE}</span></div>`
+      + `<div class="cart-total"><span>Total</span><span>₹${total}</span></div>`;
+
+    cartCount.textContent = items.reduce((s,i) => s + i.qty, 0);
+    cartTotal.textContent = total;
+    cartBar.classList.add('show');
+  }
+
+  renderGrid();
+  renderCart();
+
+  const getLocBtn = document.getElementById('getLocBtn');
+  const locStatus = document.getElementById('locStatus');
+  const locationText = document.getElementById('locationText');
+
+  getLocBtn.addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      locStatus.textContent = "Location isn't supported on this device/browser.";
+      return;
+    }
+    locStatus.textContent = "Getting your location…";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        mapsLink = `https://maps.google.com/?q=${lat},${lng}`;
+        locationText.value = `${lat}, ${lng}`;
+        locStatus.textContent = "Location attached ✓";
+        locStatus.classList.add('ok');
+      },
+      () => { locStatus.textContent = "Couldn't get location — you can still order using your address above."; },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+
+  document.getElementById('orderForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const address = document.getElementById('address').value.trim();
+    const phoneError = document.getElementById('phoneError');
+    const items = cartItems();
+
+    if (items.length === 0){
+      cartSummary.scrollIntoView({behavior:'smooth', block:'center'});
+      cartSummary.style.borderColor = '#ff4630';
+      setTimeout(() => cartSummary.style.borderColor = '', 1200);
+      return;
+    }
+
+    if (!/^[0-9]{10}$/.test(phone)) {
+      phoneError.style.display = 'block';
+      return;
+    }
+    phoneError.style.display = 'none';
+
+    const subtotal = items.reduce((s, i) => s + i.lineTotal, 0);
+    const total = subtotal + DELIVERY_FEE;
+
+    let msg = `🍔 *New Burger30 Sunam Order*\n\n`;
+    msg += items.map(i => `• ${i.name} × ${i.qty} — ₹${i.lineTotal}`).join('\n');
+    msg += `\nDelivery charge — ₹${DELIVERY_FEE}`;
+    msg += `\n\n*Total: ₹${total}*\n\n`;
+    msg += `Name: ${name}\n`;
+    msg += `Phone: ${phone}\n`;
+    msg += `Address: ${address}\n`;
+    msg += mapsLink ? `Live location: ${mapsLink}\n` : `Live location: not shared\n`;
+
+    const waUrl = `https://wa.me/${OWNER_PHONE}?text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, '_blank');
+
+    if (window.saveOrderToFirestore){
+      window.saveOrderToFirestore({
+        items: items.map(i => ({ name: i.name, qty: i.qty, lineTotal: i.lineTotal })),
+        deliveryFee: DELIVERY_FEE,
+        total, name, phone, address,
+        mapsLink: mapsLink || null
+      });
+    }
+  });
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+    onAuthStateChanged, signOut, updateProfile
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore, doc, setDoc, getDoc, collection, addDoc,
+    query, where, orderBy, getDocs, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBDSW0A8cP1Mp865jjxGRJvgGh7xl3u8h0",
+    authDomain: "burger30-sunam.firebaseapp.com",
+    projectId: "burger30-sunam",
+    storageBucket: "burger30-sunam.firebasestorage.app",
+    messagingSenderId: "377125162602",
+    appId: "1:377125162602:web:b6767ffe3cd0f9e0fdc413",
+    measurementId: "G-CHK7BEC1PB"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentUser = null;
+  let mode = 'signup'; // or 'login'
+
+  // ---- DOM refs ----
+  const acctBtn = document.getElementById('acctBtn');
+  const acctDropdown = document.getElementById('acctDropdown');
+  const myOrdersBtn = document.getElementById('myOrdersBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  const authOverlay = document.getElementById('authOverlay');
+  const authClose = document.getElementById('authClose');
+  const authTitle = document.getElementById('authTitle');
+  const authSub = document.getElementById('authSub');
+  const signupForm = document.getElementById('signupForm');
+  const signupOnlyFields = document.getElementById('signupOnlyFields');
+  const authName = document.getElementById('authName');
+  const authPhone = document.getElementById('authPhone');
+  const authEmail = document.getElementById('authEmail');
+  const authPassword = document.getElementById('authPassword');
+  const authSubmitBtn = document.getElementById('authSubmitBtn');
+  const authToggle = document.getElementById('authToggle');
+  const authToggleWrap = document.getElementById('authToggleWrap');
+  const authError = document.getElementById('authError');
+  const authMsg = document.getElementById('authMsg');
+
+  const ordersOverlay = document.getElementById('ordersOverlay');
+  const ordersClose = document.getElementById('ordersClose');
+  const ordersList = document.getElementById('ordersList');
+
+  function openAuth(){
+    authError.style.display = 'none';
+    authMsg.style.display = 'none';
+    authOverlay.classList.add('show');
+  }
+  function closeAuth(){ authOverlay.classList.remove('show'); }
+
+  function setMode(next){
+    mode = next;
+    authError.style.display = 'none';
+    if (mode === 'signup'){
+      authTitle.textContent = 'Sign up';
+      authSub.textContent = 'Save your details for faster ordering next time.';
+      signupOnlyFields.style.display = 'block';
+      authName.required = true; authPhone.required = true;
+      authSubmitBtn.textContent = 'Create account';
+      authToggleWrap.innerHTML = `Already have an account? <a id="authToggle">Log in</a>`;
+    } else {
+      authTitle.textContent = 'Log in';
+      authSub.textContent = 'Welcome back — log in to your Burger30 account.';
+      signupOnlyFields.style.display = 'none';
+      authName.required = false; authPhone.required = false;
+      authSubmitBtn.textContent = 'Log in';
+      authToggleWrap.innerHTML = `New here? <a id="authToggle">Sign up</a>`;
+    }
+    document.getElementById('authToggle').addEventListener('click', () => setMode(mode === 'signup' ? 'login' : 'signup'));
+  }
+
+  acctBtn.addEventListener('click', () => {
+    if (currentUser){
+      acctDropdown.classList.toggle('show');
+    } else {
+      setMode('signup');
+      openAuth();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.acct-menu')) acctDropdown.classList.remove('show');
+  });
+  authClose.addEventListener('click', closeAuth);
+  authOverlay.addEventListener('click', (e) => { if (e.target === authOverlay) closeAuth(); });
+  document.getElementById('authToggle').addEventListener('click', () => setMode('login'));
+
+  signupForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    authError.style.display = 'none';
+    authMsg.style.display = 'none';
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    try{
+      if (mode === 'signup'){
+        const name = authName.value.trim();
+        const phone = authPhone.value.trim();
+        if (!/^[0-9]{10}$/.test(phone)){
+          authError.textContent = 'Enter a valid 10-digit phone number.';
+          authError.style.display = 'block';
+          return;
+        }
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: name });
+        await setDoc(doc(db, 'users', cred.user.uid), {
+          name, phone, email, createdAt: serverTimestamp()
+        });
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
+      authMsg.textContent = 'Success!';
+      authMsg.style.display = 'block';
+      setTimeout(closeAuth, 600);
+      signupForm.reset();
+    } catch(err){
+      authError.textContent = friendlyAuthError(err.code);
+      authError.style.display = 'block';
+    }
+  });
+
+  function friendlyAuthError(code){
+    const map = {
+      'auth/email-already-in-use': 'That email is already registered — try logging in instead.',
+      'auth/invalid-email': 'That email address looks invalid.',
+      'auth/weak-password': 'Password should be at least 6 characters.',
+      'auth/user-not-found': 'No account found with that email.',
+      'auth/wrong-password': 'Incorrect password.',
+      'auth/invalid-credential': 'Incorrect email or password.'
+    };
+    return map[code] || 'Something went wrong — please try again.';
+  }
+
+  logoutBtn.addEventListener('click', () => { signOut(auth); acctDropdown.classList.remove('show'); });
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (user){
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      const profile = snap.exists() ? snap.data() : { name: user.displayName || '' };
+      acctBtn.textContent = `👤 ${profile.name ? profile.name.split(' ')[0] : 'Account'} ▾`;
+
+      const nameField = document.getElementById('name');
+      const phoneField = document.getElementById('phone');
+      if (nameField && !nameField.value) nameField.value = profile.name || '';
+      if (phoneField && !phoneField.value) phoneField.value = profile.phone || '';
+    } else {
+      acctBtn.textContent = '👤 Sign up / Login';
+    }
+  });
+
+  window.saveOrderToFirestore = async function(orderData){
+    if (!currentUser) return;
+    try{
+      await addDoc(collection(db, 'orders'), { ...orderData, uid: currentUser.uid, createdAt: serverTimestamp() });
+    } catch(e){ console.error('Order save failed', e); }
+  };
+
+  myOrdersBtn.addEventListener('click', async () => {
+    acctDropdown.classList.remove('show');
+    ordersOverlay.classList.add('show');
+    ordersList.innerHTML = `<div class="order-hist-empty">Loading…</div>`;
+    if (!currentUser){
+      ordersList.innerHTML = `<div class="order-hist-empty">Log in to see your orders.</div>`;
+      return;
+    }
+    try{
+      const q = query(collection(db, 'orders'), where('uid', '==', currentUser.uid), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      if (snap.empty){
+        ordersList.innerHTML = `<div class="order-hist-empty">No orders yet — go build one! 🍔</div>`;
+        return;
+      }
+      ordersList.innerHTML = '';
+      snap.forEach(d => {
+        const o = d.data();
+        const date = o.createdAt && o.createdAt.toDate ? o.createdAt.toDate().toLocaleDateString() : '';
+        const itemsHtml = (o.items || []).map(i => `<div class="oh-line"><span>${i.name} × ${i.qty}</span><span>₹${i.lineTotal}</span></div>`).join('');
+        ordersList.innerHTML += `
+          <div class="order-hist-item">
+            <div class="oh-top"><span>${date}</span><span>₹${o.total}</span></div>
+            ${itemsHtml}
+          </div>`;
+      });
+    } catch(e){
+      ordersList.innerHTML = `<div class="order-hist-empty">Couldn't load orders right now.</div>`;
+    }
+  });
+  ordersClose.addEventListener('click', () => ordersOverlay.classList.remove('show'));
+  ordersOverlay.addEventListener('click', (e) => { if (e.target === ordersOverlay) ordersOverlay.classList.remove('show'); });
+</script>
+
+</body>
+</html>
